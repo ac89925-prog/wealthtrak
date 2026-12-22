@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" preserveAspectRatio="xMidYMax slice">
+<g stroke="#0B6E5F" stroke-opacity=".07" stroke-width="1"><path d="M0 150H400M0 210H400M0 270H400M0 330H400"/></g>
+<path d="M0 300C80 262 140 282 200 232S320 152 400 110V420H0Z" fill="#0B6E5F" fill-opacity=".09"/>
+<path d="M0 342C90 304 150 322 220 272S330 204 400 182V420H0Z" fill="#0B6E5F" fill-opacity=".16"/>
+<polyline points="24,328 92,300 152,314 222,262 292,238 366,176" fill="none" stroke="#0B6E5F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#fff" stroke="#0B6E5F" stroke-width="3"><circle cx="92" cy="300" r="5"/><circle cx="152" cy="314" r="5"/><circle cx="222" cy="262" r="5"/><circle cx="292" cy="238" r="5"/><circle cx="366" cy="176" r="6"/></g>
+<path d="M0 384C100 356 170 368 240 326S340 278 400 262V420H0Z" fill="#0B6E5F"/>
+<path d="M0 404C110 386 190 392 260 362S350 326 400 318V420H0Z" fill="#0A5E51"/>
+</svg>

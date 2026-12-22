@@ -1,0 +1,523 @@
+/* ══════════════════════════════════════════════════════════════
+   iPhone interface. Active only when <html> has class "m"
+   (phones, width < 768px). iPad and desktop keep the wide layout.
+   ══════════════════════════════════════════════════════════════ */
+/* m-theme-v1: one look on the phone. Light and dark palettes shared by the phone screens AND the
+   detailed (desktop) sections, forms, sign-in screen and calendar, so nothing changes style between screens. */
+html.m{--bg:#EEF4F2;--surface:#FFFFFF;--border:#DCE7E4;--text:#0D2622;--text2:#2C4843;--text3:#4A625D;--text4:#8CA29D;
+  --accent:#0B6E5F;--accent-bg:#E6F4F1;--green:#067647;--green-bg:#DCFAE6;--red:#B42318;--red-bg:#FEE4E2;--amber:#B54708;--amber-bg:#FEF0C7;
+  --nav-active-bg:#E6F4F1;--highlight-card:#0B6E5F;--highlight-text:#FFFFFF;--highlight-sub:#CDE9E3;--input-bg:#FFFFFF;--input-border:#C7D7D3;
+  --sidebar-bg:#FFFFFF;--sidebar-border:#DCE7E4;--row-hover:#F4F9F7;--tag-shadow:none;--shadow-sm:none;--shadow-md:0 8px 24px rgba(13,38,34,.08);--shadow-hero:none;
+  --m-line2:#C7D7D3;--m-fill:#E9F2EF;--m-fill2:#D9E6E2;--m-bar-bg:rgba(255,255,255,.94);--m-top-bg:rgba(238,244,242,.94);--m-tip-ink:#0B4F45;--m-grid:rgba(13,38,34,.07);
+  --text-2xs:12px;--text-xs:12px;--text-sm:14px;--text-base:15px;--text-md:16px;--text-lg:17px;--text-xl:17px;--text-2xl:20px;
+  color-scheme:light;}
+html.m.m-dark{--bg:#08130F;--surface:#10201C;--border:#1E332E;--text:#EDF6F3;--text2:#C1D5D0;--text3:#91AAA4;--text4:#5F7F78;
+  --accent:#3CC4A8;--accent-bg:rgba(60,196,168,.15);--green:#47CD89;--green-bg:rgba(71,205,137,.15);--red:#F97066;--red-bg:rgba(249,112,102,.15);--amber:#FDB022;--amber-bg:rgba(253,176,34,.15);
+  --nav-active-bg:rgba(60,196,168,.15);--highlight-card:#10302A;--highlight-text:#F2F4F7;--highlight-sub:#8FD9C6;--input-bg:#152723;--input-border:#2A433D;
+  --sidebar-bg:#10201C;--sidebar-border:#1E332E;--row-hover:#152723;--shadow-md:0 8px 24px rgba(0,0,0,.5);
+  --m-line2:#2A433D;--m-fill:#152723;--m-fill2:#1B302B;--m-bar-bg:rgba(16,32,28,.94);--m-top-bg:rgba(8,19,15,.94);--m-tip-ink:#BFEDE2;--m-grid:rgba(255,255,255,.07);
+  color-scheme:dark;}
+html.m{--m-bg:var(--bg);--m-card:var(--surface);--m-ink:var(--text);--m-ink2:var(--text2);--m-mute:var(--text3);--m-faint:var(--text4);--m-line:var(--border);--m-accent:var(--accent);--m-accent-bg:var(--accent-bg);--m-pos:var(--green);--m-pos-bg:var(--green-bg);--m-neg:var(--red);--m-neg-bg:var(--red-bg);--m-warn:var(--amber);
+  --m-top:env(safe-area-inset-top,0px);--m-bot:env(safe-area-inset-bottom,0px);}
+html.m body,html.m input,html.m select,html.m textarea,html.m button{font-family:Inter,-apple-system,system-ui,sans-serif;}
+html.m body{color:var(--text);font-size:15px;}
+html.m.m-dark .m-icon{background:var(--m-fill)!important;}
+html.m.m-dark .m-icon svg{stroke:var(--accent)!important;}
+html.m .lock-screen{background:var(--bg)!important;}
+html.m body{background:var(--m-bg)!important;-webkit-text-size-adjust:100%;overscroll-behavior-y:none;}
+html.m .app-header,html.m .sidebar,html.m #mobile-nav,html.m #mob-more-overlay,html.m #store-banner,html.m #page-art,html.m #cdn-error-banner{display:none!important;}
+html.m .main{display:none!important;}
+html.m.m-legacy .main{display:block!important;margin:0!important;padding:calc(var(--m-top) + 56px) 12px calc(var(--m-bot) + 96px)!important;max-width:100vw;overflow-x:hidden;}
+html.m.m-legacy #m-screen{display:none;}
+html.m body{padding:0!important;margin:0!important;}
+html.m .app{display:block!important;min-height:0!important;padding:0!important;margin:0!important;}
+html.m:not(.m-legacy) .app{height:0!important;}
+
+#m-app{display:none;}
+html.m #m-app{display:block;font-family:Inter,-apple-system,system-ui,sans-serif;color:var(--m-ink);}
+#m-screen{padding:calc(var(--m-top) + 16px) 16px calc(var(--m-bot) + 100px);display:flex;flex-direction:column;gap:12px;min-height:100vh;box-sizing:border-box;}
+#m-screen.m-sub{padding-top:calc(var(--m-top) + 64px);}
+
+/* Tab bar */
+#m-tabs{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--m-bar-bg);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--m-line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 0 calc(var(--m-bot) + 6px);}
+#m-tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:11px;font-weight:500;color:var(--m-faint);min-height:48px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+#m-tabs button.on{color:var(--m-accent);font-weight:600;}
+#m-tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+
+/* Top bar for sub-screens and legacy sections */
+#m-bar{display:none;position:fixed;top:0;left:0;right:0;z-index:950;background:var(--m-top-bg);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding:var(--m-top) 8px 0;height:48px;align-items:center;justify-content:space-between;}
+#m-bar.on{display:flex;}
+#m-bar button{background:none;border:0;font:inherit;font-size:16px;color:var(--m-accent);min-width:72px;min-height:44px;cursor:pointer;text-align:left;padding:0 8px;}
+#m-bar button.r{text-align:right;font-weight:600;}
+#m-bar .t{font-size:16px;font-weight:600;color:var(--m-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* Building blocks */
+.m-h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.01em;}
+.m-sub-t{font-size:14px;color:var(--m-mute);margin-top:2px;}
+.m-card{background:var(--m-card);border-radius:16px;padding:14px;box-sizing:border-box;}
+.m-grp{background:var(--m-card);border-radius:14px;overflow:hidden;}
+.m-lbl{display:flex;justify-content:space-between;font-size:13px;color:var(--m-mute);font-weight:600;padding:4px 4px 0;text-transform:uppercase;letter-spacing:.02em;}
+.m-lbl span+span{text-transform:none;}
+.m-row{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:54px;box-sizing:border-box;width:100%;background:none;border:0;border-top:1px solid var(--m-line);font:inherit;color:inherit;text-align:left;cursor:pointer;}
+.m-grp>.m-row:first-child{border-top:0;}
+.m-row .m-main{flex:1;min-width:0;}
+.m-row .m-n{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.m-row .m-s{font-size:13px;color:var(--m-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.m-row .m-v{text-align:right;font-size:15px;font-weight:600;white-space:nowrap;}
+.m-row .m-c{font-size:12px;font-weight:600;color:var(--m-mute);}
+.m-chev{width:14px;height:14px;flex-shrink:0;stroke:var(--m-faint);fill:none;stroke-width:2;}
+.m-pos{color:var(--m-pos)!important;}.m-neg{color:var(--m-neg)!important;}
+.m-kv{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;padding:0 14px;font-size:15px;border-top:1px solid var(--m-line);}
+.m-grp>.m-kv:first-child{border-top:0;}
+.m-kv span:first-child{color:var(--m-ink2);}
+.m-kv span:last-child{font-weight:600;text-align:right;}
+.m-seg{display:flex;gap:4px;background:var(--m-fill2);border-radius:10px;padding:3px;}
+.m-seg button{flex:1;height:34px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:14px;font-weight:600;color:var(--m-mute);cursor:pointer;}
+.m-seg button.on{background:var(--m-card);color:var(--m-ink);box-shadow:0 1px 2px rgba(16,24,40,.12);}
+.m-seg.sm button{height:30px;font-size:13px;}
+.m-chip{display:inline-block;font-size:13px;font-weight:600;padding:3px 8px;border-radius:999px;}
+.m-chip.pos{background:var(--m-pos-bg);color:var(--m-pos);}.m-chip.neg{background:var(--m-neg-bg);color:var(--m-neg);}
+.m-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.m-stat .k{font-size:13px;color:var(--m-mute);}.m-stat .v{font-size:20px;font-weight:700;margin-top:2px;}
+.m-bar{height:6px;background:var(--m-fill);border-radius:3px;overflow:hidden;}.m-bar>div{height:6px;background:var(--m-accent);}
+.m-btn{height:48px;border-radius:14px;border:0;background:var(--m-accent);color:var(--surface);font:inherit;font-size:16px;font-weight:600;width:100%;cursor:pointer;}
+.m-btn.ghost{background:var(--m-card);color:var(--m-accent);border:1px solid var(--m-line2);}
+.m-btn.danger{background:var(--m-card);color:var(--m-neg);}
+.m-fab{position:fixed;right:20px;bottom:calc(var(--m-bot) + 92px);width:56px;height:56px;border-radius:28px;background:var(--m-accent);border:0;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(11,110,95,.35);z-index:890;cursor:pointer;}
+.m-fab svg{width:24px;height:24px;stroke:#fff;stroke-width:2.2;fill:none;stroke-linecap:round;}
+.m-search{display:flex;align-items:center;gap:8px;background:var(--m-fill2);border-radius:10px;height:38px;padding:0 12px;}
+.m-search input{border:0;background:transparent;color:var(--m-ink);font:inherit;font-size:16px;flex:1;outline:none;min-width:0;}
+.m-month{display:flex;align-items:center;justify-content:space-between;}
+.m-month button{width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--m-accent);cursor:pointer;}
+.m-month span{font-size:16px;font-weight:600;}
+.m-hero-nw{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:2px 0 6px;line-height:1.1;}
+.m-alloc{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin:12px 0;}
+.m-leg{display:flex;align-items:center;gap:8px;font-size:13px;}
+.m-leg i{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.m-leg span{flex:1;color:var(--m-ink2);}
+.m-leg b{font-weight:600;}
+.m-empty{text-align:center;color:var(--m-mute);font-size:15px;padding:28px 16px;}
+.m-note{font-size:13px;color:var(--m-mute);padding:0 4px;}
+.m-tip{background:var(--m-accent-bg);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--m-tip-ink);}
+.m-icon{width:30px;height:30px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.m-icon svg{width:18px;height:18px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.m-chart{position:relative;height:130px;}
+
+/* Existing forms become full-screen sheets on the phone */
+html.m .modal-overlay{padding:0!important;align-items:flex-end!important;}
+html.m .modal-overlay .modal{max-width:100vw!important;width:100vw!important;max-height:100vh!important;height:100vh;border-radius:0!important;padding:calc(var(--m-top) + 16px) 16px calc(var(--m-bot) + 24px)!important;box-sizing:border-box;}
+html.m .modal input,html.m .modal select,html.m .modal textarea{font-size:16px!important;min-height:44px;}
+html.m .modal .form-row,html.m .modal .form-grid,html.m .modal [class*="grid"]{grid-template-columns:1fr!important;}
+html.m .modal-footer,html.m .modal .modal-actions{position:sticky;bottom:0;background:var(--surface);padding-top:12px;}
+html.m .modal button{min-height:44px;}
+
+/* Legacy sections shown inside the phone frame */
+html.m.m-legacy .section table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+html.m.m-legacy .section [style*="grid-template-columns"]{grid-template-columns:1fr!important;}
+html.m.m-legacy .section .page-header,html.m.m-legacy .section .section-header{flex-wrap:wrap;}
+html.m.m-legacy .lock-screen{z-index:2000;}
+
+#m-screen{padding-bottom:calc(var(--m-bot) + 170px);}
+.m-swipe{position:relative;overflow:hidden;border-top:1px solid var(--m-line);}
+.m-grp>.m-swipe:first-child{border-top:0;}
+.m-swipe>.m-row{border-top:0;background:var(--m-card);position:relative;z-index:1;transition:transform .2s ease;}
+.m-swipe.open>.m-row{transform:translateX(-96px);}
+.m-del{position:absolute;right:0;top:0;bottom:0;width:96px;border:0;background:var(--m-neg);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;}
+html.m .modal .btn-primary{background:var(--m-accent)!important;border-color:var(--m-accent)!important;}
+html.m .modal .modal-title{font-size:20px;}
+/* Analysis sections on the phone */
+html.m .proj-assumptions-strip{flex-wrap:wrap;gap:12px 0;padding:12px 14px;}
+html.m .proj-assum-item{flex:1 1 45%;padding:0 8px!important;}
+html.m .proj-assum-sep{display:none;}
+html.m .proj-detail-row,html.m .proj-charts-row{grid-template-columns:minmax(0,1fr)!important;}
+html.m .proj-kpi-row{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+html.m #rp-hero{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;}
+html.m #rp-hero .card-value{font-size:20px;}
+html.m.m-legacy .section table{max-width:100%;}
+html.m.m-legacy .section .panel,html.m.m-legacy .section .card,html.m.m-legacy .section .chart-card{min-width:0;max-width:100%;box-sizing:border-box;}
+html.m.m-legacy .proj-detail-row span,html.m.m-legacy .proj-detail-row div{white-space:normal!important;min-width:0;}
+html.m .alert{display:block!important;}
+html.m [onclick*="navigate('retirement')"],html.m [onclick*="navigate('budget')"],html.m [onclick*="navigate('goals')"]{pointer-events:none!important;color:inherit!important;cursor:default!important;}
+.m-step{display:flex;align-items:center;gap:10px;}
+.m-step button{width:36px;height:36px;border-radius:18px;border:1px solid var(--m-line2);background:var(--m-card);font:inherit;font-size:20px;line-height:1;color:var(--m-accent);cursor:pointer;}
+.m-step b{min-width:78px;text-align:center;font-weight:600;font-size:14px;}
+.m-field input{border:0;background:transparent;font:inherit;font-size:16px;text-align:right;color:var(--m-ink);min-width:0;flex:1;outline:none;font-weight:500;}
+.m-field input::placeholder{color:var(--m-faint);font-weight:400;}
+.m-link{background:none;border:0;color:var(--m-accent);font:inherit;font-size:15px;font-weight:600;min-height:44px;cursor:pointer;padding:0 4px;}
+.m-row[disabled]{cursor:default;color:inherit;}
+.m-field .date-today-btn{display:none!important;}
+.m-field .df{flex:1;justify-content:flex-end;}
+.m-field .df-btn{border:0;background:transparent;}
+.m-sel{border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;color:var(--m-accent);text-align:right;max-width:58%;-webkit-appearance:none;appearance:none;padding:8px 0;cursor:pointer;}
+/* Profile sign-in / create screen on the phone */
+html.m .gate2{grid-template-columns:minmax(0,1fr)!important;}
+html.m .gate-main{min-width:0;padding:calc(var(--m-top) + 24px) 16px calc(var(--m-bot) + 24px)!important;align-items:flex-start;}
+html.m .gate{width:100%!important;}
+html.m .gate-card{padding:20px 16px!important;}
+html.m .gate-card input,html.m .gate-card select{font-size:16px!important;min-height:44px;box-sizing:border-box;max-width:100%;}
+html.m label.m-kv{font-weight:400;font-size:15px;margin:0;text-transform:none;letter-spacing:0;}
+/* Profile fits one screen: tighter spacing, single-line labels, notes fold away */
+#m-screen:has(.m-profile-compact){gap:8px;padding-bottom:calc(var(--m-bot) + 96px);min-height:0;}
+.m-profile-compact{display:none;}
+#m-screen:has(.m-profile-compact) .m-kv{min-height:44px;}
+#m-screen:has(.m-profile-compact) .m-kv>span:first-child{white-space:nowrap;}
+.m-fold{padding:10px 14px;}
+.m-fold summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.m-fold summary::-webkit-details-marker{display:none;}
+.m-fold summary::after{content:'›';font-size:18px;line-height:1;transition:transform .2s;}
+.m-fold[open] summary::after{transform:rotate(90deg);}
+
+/* m-brand-v1: WealthTrak logo in the header of every screen */
+#m-bar.top #m-back{display:none;}
+#m-bar.top{justify-content:flex-start;}
+#m-bar.top #m-action{margin-left:auto;}
+#m-bar .t{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;}
+#m-bar .t .m-tt{overflow:hidden;text-overflow:ellipsis;}
+#m-bar.top .t{font-size:19px;font-weight:600;letter-spacing:-.01em;padding-left:10px;}
+#m-bar.top .t b{font-weight:700;color:var(--m-accent);}
+.m-logo{width:22px;height:22px;border-radius:6px;flex:none;display:block;}
+#m-bar.top .m-logo{width:30px;height:30px;border-radius:8px;}
+#m-screen{padding-top:calc(var(--m-top) + 64px);}
+
+html.m .gate-logo{background:none!important;box-shadow:none!important;border-radius:8px;}
+
+/* m-privacy-v1: privacy mask */
+#m-bar .t{flex:1;}
+#m-bar #m-priv{min-width:40px;width:40px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--m-mute);flex:none;}
+#m-bar.top #m-priv{margin-left:auto;}
+#m-bar.top .t{justify-content:flex-start;flex:0 1 auto;}
+#m-bar.top #m-action{margin-left:0;}
+#m-bar #m-action:empty{min-width:8px;padding:0;}
+html.m-priv #m-bar #m-priv{color:var(--m-accent);}
+body:has(#lock-screen .gate2) #m-priv,body:has(#lock-screen .lock-card) #m-priv{visibility:hidden;}
+html.m-priv .m-amt{filter:blur(7px);-webkit-filter:blur(7px);transition:filter .15s;}
+html.m-priv #m-screen canvas,html.m-priv .main canvas,html.m-priv #m-screen svg.m-spark{filter:blur(9px);-webkit-filter:blur(9px);}
+html.m-priv input[type=number],html.m-priv input[inputmode=decimal]{color:transparent;text-shadow:0 0 9px var(--m-ink);}
+
+/* m-privacy-default: switch */
+.m-sw{flex:none;width:51px;height:31px;border-radius:16px;background:var(--m-fill2);position:relative;transition:background .2s;}
+.m-sw::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s;}
+.m-sw.on{background:var(--m-accent);}
+.m-sw.on::after{transform:translateX(20px);}
+
+/* single-owner-v1: no profile list on the password and storage page */
+html.m .acct-col:has(#acct-list){display:none!important;}
+
+/* m-brand-center: logo and name fixed in the middle of the header on every screen */
+#m-bar .t,#m-bar.top .t{position:absolute;left:50%;top:var(--m-top);transform:translateX(-50%);height:48px;flex:none;padding:0;justify-content:center;font-size:18px;font-weight:600;letter-spacing:-.01em;pointer-events:none;white-space:nowrap;}
+#m-bar .t b{font-weight:700;color:var(--m-accent);}
+#m-bar .m-logo,#m-bar.top .m-logo{width:28px;height:28px;border-radius:7px;}
+#m-bar #m-priv{margin-left:auto;}
+#m-bar.top #m-back{display:block;visibility:hidden;}
+.m-ptitle{font-size:26px;margin-top:2px;}
+html.m.m-legacy .main[data-mtitle]:not([data-mtitle=""])::before{content:attr(data-mtitle);display:block;font-size:26px;font-weight:700;letter-spacing:-.01em;color:var(--m-ink);margin:2px 4px 12px;}
+html.m-priv input::placeholder{color:var(--m-faint);text-shadow:none;}
+
+/* logout-v1 */
+.m-row.m-logout{justify-content:center;}
+.m-row.m-logout .m-main{text-align:center;}
+.m-row.m-logout .m-n{color:var(--m-neg);font-weight:600;}
+
+/* splash-v1: landing page with the WealthTrak mark and a rising-chart graphic */
+html.m .lock-screen{background:var(--bg) url(splash-art.svg) no-repeat center bottom/100% auto!important;}
+html.m .gate-main{padding-top:calc(var(--m-top) + 9vh)!important;}
+html.m .gate-brand{flex-direction:column;gap:14px;font-size:32px!important;font-weight:700;letter-spacing:-.02em;margin-bottom:26px;width:100%;justify-content:center;text-align:center;}
+html.m .gate-brand .gate-logo{width:88px;height:88px;border-radius:22px;box-shadow:0 12px 30px rgba(11,110,95,.30)!important;}
+html.m .gate-brand::after{content:'Your wealth, clearly tracked';font-size:15px;font-weight:500;color:var(--text3);letter-spacing:0;margin-top:-6px;}
+html.m .gate-card:has(#gate-signin){background:transparent!important;border:0!important;box-shadow:none!important;padding:0 8px!important;}
+html.m .gate-card:has(#gate-signin) .acct-avatar{display:none;}
+html.m .gate-card:has(#gate-signin) .gate-title{font-size:20px;}
+html.m .gate-card:has(#gate-signin) .gate-sub{font-size:16px;}
+html.m #gate-signin{height:54px;border-radius:14px;font-size:17px;font-weight:600;margin-top:6px;box-shadow:0 8px 20px rgba(11,110,95,.25);}
+html.m .gate-foot{color:var(--text3);}
+html.m .gate-main,html.m .gate2{background:transparent!important;}
+html.m .lock-screen:has(.gate-card form) .gate-foot{display:none;}
+
+/* home-v2 */
+.m-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.m-badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--m-accent-bg);color:var(--m-accent);font-size:12px;line-height:20px;text-align:center;margin-left:4px;}
+.m-att{position:relative;padding:7px 0 7px 16px;font-size:14px;color:var(--m-ink2);border-top:1px solid var(--m-line);}
+.m-att:first-of-type{border-top:0;}
+.m-att::before{content:'';position:absolute;left:0;top:13px;width:8px;height:8px;border-radius:50%;background:var(--m-accent);}
+.m-att.neg::before{background:var(--m-neg);}.m-att.warn::before{background:var(--m-warn);}
+.m-att.more{color:var(--m-mute);}.m-att.more::before{display:none;}
+
+/* tax-profile-v1 */
+.m-kv input.m-num{width:96px;height:36px;border:1px solid var(--m-line2);border-radius:10px;background:var(--m-card);color:var(--m-ink);font:inherit;font-size:16px;text-align:right;padding:0 10px;box-sizing:border-box;}
+
+/* forms-v1: every field fits the iPhone width */
+html.m .modal *,html.m .modal *::before,html.m .modal *::after{box-sizing:border-box;}
+html.m .modal input,html.m .modal select,html.m .modal textarea{max-width:100%!important;min-width:0!important;}
+html.m .modal .form-group,html.m .modal .form-row>*,html.m .modal [class*="grid"]>*{min-width:0!important;max-width:100%;}
+html.m .modal{overflow-x:hidden!important;}
+
+/* wipe-undo-v1 */
+.m-sheet-bg{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;}
+.m-sheet{width:100%;background:var(--m-card);border-radius:18px 18px 0 0;padding:22px 18px calc(var(--m-bot) + 18px);display:flex;flex-direction:column;gap:10px;box-sizing:border-box;}
+.m-sheet-t{font-size:20px;font-weight:700;color:var(--m-ink);}
+.m-sheet-p{font-size:15px;line-height:1.45;color:var(--m-ink2);}
+.m-btn.m-btn-danger{background:var(--m-neg)!important;border-color:var(--m-neg)!important;color:#fff!important;margin-top:6px;}
+.m-undo{position:fixed;left:12px;right:12px;bottom:calc(var(--m-bot) + 76px);z-index:2500;background:#0D2622;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25);}
+.m-undo button{background:none;border:0;color:#7FE0CB;font:inherit;font-weight:700;font-size:15px;min-height:36px;padding:0 6px;}
+
+/* tab-titles-v1: no big title on the Accounts, Cashflow, Plan and More tabs (the tab bar shows where you are);
+   screens reached with Back keep a smaller heading */
+#m-screen:not(.m-sub) > .m-tabtitle{display:none;}
+#m-screen.m-sub .m-h1{font-size:22px;}
+#m-screen.m-sub .m-tabtitle .m-sub-t{display:none;}
+
+/* settings-profile-v1: the password and data storage page (reached from Settings) no longer repeats your details */
+html.m .acct-card:has(#acct-form){display:none!important;}
+
+/* landscape-v1: sideways chart view */
+#m-land{position:fixed;inset:0;z-index:5000;background:var(--m-bg);display:flex;flex-direction:column;box-sizing:border-box;
+  padding:max(10px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));}
+.m-land-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px;}
+.m-land-t{font-size:18px;font-weight:700;color:var(--m-ink);}
+.m-land-s{font-size:13px;color:var(--m-ink2);margin-top:1px;}
+.m-land-hint{font-size:12px;color:var(--m-ink2);white-space:nowrap;padding-top:4px;}
+.m-land-c{flex:1;position:relative;min-height:0;}
+html.m-priv #m-land canvas{filter:blur(9px);-webkit-filter:blur(9px);}
+
+/* bignum-v1: amounts never push off screen */
+.m-fit{display:block;max-width:100%;}
+.m-row .m-v,.m-kv span:last-child{white-space:nowrap;}
+.m-row .m-main{min-width:0;}
+
+/* resilience-v1 */
+.m-oops{margin-top:16px;}
+.m-oops .m-btn{width:100%;}
+
+/* home-trend-v1 */
+.m-trend{font-size:12.5px;font-weight:600;margin-top:3px;white-space:nowrap;}
+.m-trend .per{font-weight:500;color:var(--m-mute);}
+.m-trend.good{color:var(--m-pos,#12805C);} .m-trend.bad{color:var(--m-neg,#C2412D);} .m-trend.flat{color:var(--m-mute);}
+
+/* alloc-ring-v1 */
+.m-ring-wrap{display:flex;align-items:center;gap:16px;margin-top:10px;}
+.m-ring{position:relative;width:112px;height:112px;flex:none;}
+.m-ring-c{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;color:var(--m-mute);pointer-events:none;}
+.m-ring-list{flex:1;min-width:0;font-size:13.5px;}
+.m-ring-list>div{display:flex;align-items:center;gap:7px;padding:2.5px 0;}
+.m-ring-list i{width:9px;height:9px;border-radius:3px;flex:none;}
+.m-ring-list span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.m-ring-list b{font-weight:700;}
+
+/* bell-v1 */
+#m-bar #m-bell{display:none;min-width:40px;width:40px;height:44px;padding:0;align-items:center;justify-content:center;color:var(--m-mute);flex:none;position:relative;}
+#m-bar.top #m-bell{display:flex;margin-left:auto;}
+#m-bar.top #m-bell + #m-priv{margin-left:0;}
+#m-bar.top #m-action:empty{display:none;}
+#m-bar.top{padding-right:6px;}
+.m-bell-n{position:absolute;top:7px;right:3px;min-width:16px;height:16px;border-radius:8px;background:var(--m-accent);color:#fff;font-size:10.5px;font-weight:700;line-height:16px;text-align:center;padding:0 4px;box-sizing:border-box;}
+.m-bell-n.neg{background:var(--m-neg);}
+body:has(#lock-screen .gate2) #m-bell,body:has(#lock-screen .lock-card) #m-bell{visibility:hidden;}
+.m-bell-list{max-height:55vh;overflow:auto;}
+.m-bell-list .m-att{font-size:15px;padding:10px 0 10px 18px;}
+.m-bell-list .m-att::before{top:17px;}
+.m-bell-go{color:var(--m-mute);float:right;}
+
+/* trends-v1 */
+.m-tr-k{font-size:13px;color:var(--m-mute);font-weight:500;}
+.m-tr-v{font-size:24px;font-weight:700;margin-top:2px;}
+.m-tr-s{font-size:12.5px;color:var(--m-mute);}
+.m-tr-flat{color:var(--m-mute);font-weight:600;}
+.m-tr-cls{display:grid;grid-template-columns:10px minmax(0,1fr) 64px auto 74px;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--m-line);font-size:14px;}
+.m-tr-cls:first-of-type{border-top:0;}
+.m-tr-cls i{width:9px;height:9px;border-radius:3px;}
+.m-tr-cls span:first-of-type{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.m-tr-cls canvas{width:64px!important;height:22px!important;}
+.m-tr-cls b{font-weight:700;text-align:right;}
+.m-tr-cls em{font-style:normal;font-size:12.5px;font-weight:600;text-align:right;white-space:nowrap;}
+.m-tr-h{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--m-mute);margin:12px 0 4px;}
+.m-tr-mv{margin:0;box-shadow:none;border:1px solid var(--m-line);}
+.m-tr-mv .m-kv small{display:block;font-size:11.5px;color:var(--m-mute);}
+
+/* home-fixed-v1: Home fits one screen */
+html.m-fixed-home,html.m-fixed-home body{overflow:hidden;overscroll-behavior:none;}
+#m-screen.m-fixed{height:100vh;height:100dvh;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding-bottom:calc(var(--m-bot) + 72px);gap:10px;}
+#m-screen.m-fixed>*{flex:none;}
+#m-screen.m-fixed>.m-card:has(#m-nw){flex:1 1 0;min-height:128px;display:flex;flex-direction:column;}
+#m-screen.m-fixed .m-chart:has(#m-nw){height:auto!important;flex:1 1 0;min-height:44px;}
+#m-screen.m-fixed .m-card{padding-top:12px;padding-bottom:12px;}
+#m-screen.m-fixed .m-grid2{gap:10px;}
+#m-screen.m-fixed .m-ring-wrap{margin-top:6px;}
+@media (max-height:740px){
+  #m-screen.m-fixed{gap:8px;padding-top:calc(var(--m-top) + 58px);}
+  #m-screen.m-fixed .m-card{padding:10px 14px;}
+  #m-screen.m-fixed .m-hero-nw{font-size:26px;margin:0 0 2px!important;}
+  #m-screen.m-fixed .m-stat .v{font-size:18px;}
+  #m-screen.m-fixed .m-grid3 .m-stat .v{font-size:16px!important;}
+  #m-screen.m-fixed .m-grid3{margin-top:4px!important;}
+  #m-screen.m-fixed .m-ring{width:78px;height:78px;}
+  #m-screen.m-fixed .m-ring-c{font-size:10px;}
+  #m-screen.m-fixed .m-ring-list{font-size:12.5px;}
+  #m-screen.m-fixed .m-ring-list>div{padding:1px 0;}
+  #m-screen.m-fixed .m-rc-pick{height:28px!important;}
+}
+@media (min-height:741px) and (max-height:830px){#m-screen.m-fixed .m-ring{width:92px;height:92px;}#m-screen.m-fixed .m-hero-nw{font-size:28px;}}
+
+/* tabs-v2 */
+.m-linkbtn{background:none;border:0;font:inherit;font-size:14px;font-weight:600;color:var(--m-accent);text-align:left;padding:2px 4px;cursor:pointer;}
+
+/* no-zoom-v1: no double-tap zoom (also removes the tap delay); inputs at 16px so iOS never zooms on focus */
+html,body{touch-action:manipulation;}
+html.m input,html.m select,html.m textarea{font-size:max(16px,1em);}
+
+/* trends-pin-v1 (Anth, 13 Dec): the Trends period switch stays in view while scrolling */
+.m-tr-pin{position:sticky;top:calc(var(--m-top) + 48px);z-index:20;margin:0 -16px 12px;padding:6px 16px 8px;background:var(--m-top-bg);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);}
+
+/* trends-focus-v1 */
+.m-tr-ft{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;padding:2px 0 4px;}
+.m-tr-ft span:last-child{font-weight:600;white-space:nowrap;}
+
+/* list-pin-v1 */
+.m-pin{position:sticky;top:calc(var(--m-top) + 48px);z-index:20;display:flex;flex-direction:column;gap:10px;margin:0 -16px;padding:6px 16px 10px;background:var(--m-top-bg);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);}
+
+/* header-fix-v1: the eye never moves; bell and screen actions sit to its left */
+#m-bar #m-priv,#m-bar.top #m-priv{position:absolute;right:8px;top:var(--m-top);height:48px;margin:0;}
+#m-bar.top #m-bell{position:absolute;right:52px;top:var(--m-top);height:48px;margin:0;}
+#m-bar #m-action{position:absolute;right:50px;top:var(--m-top);height:48px;min-height:0;min-width:0;margin:0;padding:0 6px;}
+#m-bar #m-action:empty{display:none;}
+
+/* header-fixed2-v1: same header on every screen */
+#m-bar #m-bell,#m-bar.top #m-bell{display:flex;position:absolute;right:52px;top:var(--m-top);height:48px;margin:0;}
+#m-bar #m-action{display:none !important;}
+.m-hasact{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.m-pageact{flex:none;background:var(--m-fill);color:var(--m-accent);border:0;border-radius:999px;font:inherit;font-size:15px;font-weight:600;padding:7px 16px;min-height:36px;cursor:pointer;}
+body:has(#lock-screen .gate2) #m-bell,body:has(#lock-screen .lock-card) #m-bell{visibility:hidden;}
+
+/* form-foot-v1 (Anth, 13 Dec): Save / Cancel sit at the end of the form instead of floating over it */
+html.m .modal-footer,html.m .modal .modal-actions{position:static !important;bottom:auto !important;box-shadow:none !important;margin-top:16px;}
+
+/* form-fields-v1 (Anth, 13 Dec): fields nothing uses are hidden (saved values are kept) */
+html.m .form-group:has(> #a-subcategory),html.m .form-group:has(#a-acquisition-date),html.m .form-group:has(> #a-remittance-basis),
+html.m .form-group:has(> #a-wallet-type),html.m .form-group:has(> #a-notes),html.m .form-group:has(#l-target-date),
+html.m .form-group:has(> #l-notes),html.m .fm-sec:has(+ .form-group > #l-notes),html.m .form-group:has(> #i-notes),
+html.m .form-group:has(> #ex-subcategory),html.m .form-group:has(> #ex-notes){display:none !important;}
+/* UK-only tax fields: only when Tax Insights applies */
+html.m.m-noukTax #a-uk-tax-section,html.m.m-noukTax .form-group:has(> #i-uk-source){display:none !important;}
+
+/* trends-nochart-v1 */
+.m-tr-now{text-align:right;color:var(--m-ink2);font-size:13px;white-space:nowrap;}
+.m-stat .v.m-pos{color:var(--m-pos);}.m-stat .v.m-neg{color:var(--m-neg);}
+
+/* cf-fixed-v1: Cashflow fits one screen; the chart takes the spare height */
+#m-screen.m-fixed-cf>.m-card:has(#m-cf){flex:1 1 0;min-height:120px;display:flex;flex-direction:column;}
+#m-screen.m-fixed-cf .m-chart:has(#m-cf){height:auto!important;flex:1 1 0;min-height:60px;}
+#m-screen.m-fixed-cf .m-stat .v{font-size:19px;}
+#m-screen.m-fixed-cf .m-cf-where .m-bar{height:5px;}
+@media (max-height:740px){#m-screen.m-fixed-cf .m-stat{padding:8px 12px;}#m-screen.m-fixed-cf .m-stat .v{font-size:17px;}#m-screen.m-fixed-cf .m-cf-where{gap:5px!important;}}
+
+/* nomask-v1: exchange rates are public, never blurred */
+html.m-priv .m-nomask input[type=number],html.m-priv .m-nomask input[inputmode=decimal]{color:inherit;text-shadow:none;}
+
+/* gate-first-v1: first-run "Get started" is a full-width button like Sign in */
+html.m .gate-btns .btn-primary:only-child{width:100%;height:52px;font-size:17px;border-radius:14px;}
+
+/* compact-forms-v1: the four entry forms (asset, liability, income, expense) use the width.
+   A 6-column grid: fields are full width unless listed below. Short fields share a row:
+   currency takes a third next to its amount, and related pairs sit side by side. */
+html.m :is(#asset-modal,#liab-modal,#income-modal,#expense-modal) :has(> .form-group):not([style*="display: none"]):not([style*="display:none"]):not([hidden]){display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;column-gap:10px!important;row-gap:10px!important;}
+html.m :is(#asset-modal,#liab-modal,#income-modal,#expense-modal) :has(> .form-group)>*{grid-column:span 6!important;}
+/* a third + two thirds */
+html.m :is(#asset-modal,#liab-modal,#income-modal,#expense-modal) .form-group:is(:has(#a-currency),:has(#l-currency),:has(#i-currency),:has(#ex-currency)){grid-column:span 2!important;}
+html.m :is(#asset-modal,#liab-modal,#income-modal,#expense-modal) .form-group:is(:has(#a-value),:has(#l-orig-balance),:has(#i-amount),:has(#ex-amount)){grid-column:span 4!important;}
+/* halves */
+html.m :is(#asset-modal,#liab-modal,#income-modal,#expense-modal) .form-group:is(
+  :has(#a-income-rate),:has(#a-growth-rate),:has(#a-coin-symbol),:has(#a-crypto-qty),:has(#a-cost-per-unit),:has(#a-cost-basis-currency),
+  :has(#a-contrib-amount),:has(#a-contrib-freq),:has(#a-fd-start),:has(#a-fd-end),:has(#a-emp-type),:has(#a-emp-value),:has(#a-er-type),:has(#a-er-value),
+  :has(#a-tax-wrapper),:has(#a-uk-sited),
+  :has(#l-interest),:has(#l-term),:has(#l-purchase-price),:has(#l-down-payment),:has(#l-num-installments),:has(#l-installment-amount),
+  :has(#l-repayment-amount),:has(#l-repayment-freq),
+  :has(#i-date),:has(#i-expiry),:has(#e-date),:has(#ex-expiry),:has(#i-salary-increase-rate),:has(#i-salary-increase-month)){grid-column:span 3!important;}
+/* half-width dates: the date picker already opens on today, so the Today button goes */
+html.m .form-group:is(:has(#i-date),:has(#e-date),:has(#a-fd-start)) .date-today-btn{display:none!important;}
+/* hidden fields must not hold a grid cell */
+html.m :is(#asset-modal,#liab-modal,#income-modal,#expense-modal) .form-group[style*="display: none"],
+html.m :is(#asset-modal,#liab-modal,#income-modal,#expense-modal) .form-group[style*="display:none"]{display:none!important;}
+/* tighter spacing: labels sit closer to their field, section headings take less room */
+html.m :is(#asset-modal,#liab-modal,#income-modal,#expense-modal) .form-group{gap:4px!important;}
+html.m :is(#asset-modal,#liab-modal,#income-modal,#expense-modal) .form-group>label{font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html.m :is(#asset-modal,#liab-modal,#income-modal,#expense-modal) .fm-sec{margin:14px 0 8px!important;padding-top:10px!important;}
+html.m :is(#asset-modal,#liab-modal,#income-modal,#expense-modal) .modal-title{margin-bottom:6px;}
+html.m :is(#asset-modal,#liab-modal,#income-modal,#expense-modal) :is(input,select){padding-left:10px!important;padding-right:10px!important;}
+html.m :is(#asset-modal,#liab-modal,#income-modal,#expense-modal) select{text-overflow:ellipsis;}
+/* compact-forms-v1 polish */
+html.m :is(#asset-modal,#liab-modal,#income-modal,#expense-modal) .form-group:is(:has(#a-income-rate),:has(#a-growth-rate),:has(#l-interest),:has(#l-term)) label .opt{display:none;}
+html.m .form-group:has(> #a-contrib-preview:empty),html.m .form-group:has(> #a-fd-preview:empty),html.m .form-group:has(> #a-employer-preview:empty),html.m .form-group:has(> #i-salary-increase-preview:empty){display:none!important;}
+html.m #a-uk-tax-section>div:first-child{margin:14px 0 8px!important;padding-top:10px;border-top:1px solid var(--border);}
+html.m #a-uk-tax-section>div:first-child .fm-sec{margin:0!important;padding:0!important;border:0!important;}
+html.m #a-uk-tax-section .form-hint{display:none;}
+/* empty frequency hints take no row; short help lines under side-by-side fields go (the field labels say enough) */
+html.m .form-group:has(> :is(#i-freq-hint,#ex-freq-hint):empty){display:none!important;}
+html.m :is(#i-freq-hint,#ex-freq-hint){margin-top:0!important;}
+html.m :is(#asset-modal,#liab-modal,#income-modal,#expense-modal) .form-group:is(:has(#i-expiry),:has(#ex-expiry),:has(#i-date),:has(#e-date),:has(#i-salary-increase-rate),:has(#i-salary-increase-month),:has(#i-uk-source)) .form-hint{display:none!important;}
+/* the payments box in a loan form: the "next scheduled payments" preview list goes on the phone
+   (the forecast above already shows the payoff date; "Review scheduled payments" still lists them all) */
+html.m :is(#liab-modal,#asset-modal) .pay-panel :is(.pay-grp,.pay-row.upcoming){display:none!important;}
+html.m :is(#liab-modal,#asset-modal) .pay-panel .pay-sub{font-size:12px;line-height:1.35;}
+
+/* expat-lens-v1 */
+.m-el-list{display:flex;flex-direction:column;gap:8px;}
+.m-el-row{display:flex;flex-direction:column;gap:4px;}
+.m-el-top{display:flex;justify-content:space-between;gap:8px;font-size:14px;}
+.m-el-top>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.m-el-n{color:var(--m-mute);font-size:13px;}
+.m-el-list .m-bar{height:5px;}
+.m-el-what{display:flex;flex-direction:column;gap:10px;}
+.m-el-what .m-seg{margin:0;}
+.m-el-res{font-size:15px;}
+.m-el-res b{font-size:18px;}
+@media (max-height:740px){.m-el-list{gap:5px;}.m-el-what{gap:7px;}}
+
+/* trends-list-v1 */
+.m-tr-ctl{display:flex;gap:8px;align-items:center;}
+.m-tr-ctl .m-seg{flex:1;margin:0;}
+.m-tr-ctl .m-tr-unit{flex:0 0 92px;}
+.m-tr-list{padding:0;}
+.m-tr-row{display:flex;align-items:center;gap:10px;padding:8px 14px;min-height:46px;box-sizing:border-box;border-top:1px solid var(--m-line);}
+.m-tr-row:first-child{border-top:0;}
+.m-tr-row>i{flex:none;width:9px;height:9px;border-radius:3px;}
+.m-tr-l{flex:1;min-width:0;font-size:15px;}
+.m-tr-l>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.m-tr-l small{display:block;font-size:12.5px;color:var(--m-mute);}
+.m-tr-r{flex:none;font-weight:700;font-size:15px;display:flex;gap:5px;align-items:center;font-variant-numeric:tabular-nums;}
+.m-tr-r span{font-size:11px;}
+.m-tr-flatc{color:var(--m-mute);}
+@media (max-height:740px){.m-tr-row{min-height:40px;padding:5px 14px;}.m-tr-l small{font-size:12px;}}
+
+/* trends-list-v1b: tighter so the list fits without scrolling */
+.m-tr-row{min-height:42px;padding:6px 14px;}
+.m-tr-list + .m-sec, .m-tr-list + .m-sech{margin-top:10px;}
+@media (max-height:760px){.m-tr-row{min-height:36px;padding:4px 14px;}.m-tr-l{font-size:14px;}.m-tr-l small{font-size:11.5px;}.m-tr-list .m-tr-row:nth-child(n+3).m-tr-mv{display:none;}}
+@media (max-height:700px){.m-tr-l small{display:none;}.m-tr-row{min-height:34px;}}
+@media (max-height:700px){.m-tr-mvl .m-tr-row:nth-child(n+3){display:none;}}
+
+/* inst-alloc-v1 */
+.m-in-row{display:flex;flex-direction:column;gap:3px;}
+.m-in-sub{font-size:12px;color:var(--m-mute);}
+.m-in-sub.m-neg{color:var(--m-neg,#c0392b);}
+.m-in-flag{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#c0392b;color:#fff;font-size:11px;font-weight:700;vertical-align:1px;}
+.m-in-warn>div{background:#c0392b !important;}
+.m-in-foot{font-size:11.5px;color:var(--m-mute);line-height:1.35;padding:0 4px;}
+@media (max-height:740px){.m-in-foot{font-size:10.5px;}.m-in-row{gap:2px;}}
+
+
+/* themes-v1 (Anth, 17 Dec): Blue Steel + Aurora. Colours only; the font never changes. */
+html.m.m-steel{--bg:#EDF1F5;--surface:#FFFFFF;--border:#D6DEE7;--text:#14212E;--text2:#33445A;--text3:#55667A;--text4:#8E9BAA;
+  --accent:#3A6B94;--accent-bg:#E3ECF4;--green:#067647;--green-bg:#DCFAE6;--red:#B42318;--red-bg:#FEE4E2;
+  --nav-active-bg:#E3ECF4;--highlight-card:#3A6B94;--highlight-sub:#D3E1EE;--input-border:#C5D0DC;--sidebar-border:#D6DEE7;--row-hover:#F3F6F9;
+  --m-line2:#C5D0DC;--m-fill:#E7EDF3;--m-fill2:#D8E1EA;--m-top-bg:rgba(237,241,245,.94);--m-tip-ink:#24496A;--m-grid:rgba(20,33,46,.07);}
+html.m.m-dark.m-aurora{--bg:#0A0F1F;--surface:#121A30;--border:#222C47;--text:#EEF1FA;--text2:#C4CBE0;--text3:#949EBA;--text4:#5E6886;
+  --accent:#A78BFA;--accent-bg:rgba(167,139,250,.16);--green:#4ADE9A;--green-bg:rgba(74,222,154,.14);--red:#FF7A85;--red-bg:rgba(255,122,133,.15);
+  --nav-active-bg:rgba(167,139,250,.16);--highlight-card:#1B2148;--highlight-text:#F2F4FA;--highlight-sub:#7CE7C0;--input-bg:#17203A;--input-border:#2C3757;
+  --sidebar-bg:#121A30;--sidebar-border:#222C47;--row-hover:#17203A;
+  --m-line2:#2C3757;--m-fill:#17203A;--m-fill2:#1E2844;--m-bar-bg:rgba(18,26,48,.94);--m-top-bg:rgba(10,15,31,.94);--m-tip-ink:#E4DCFF;--m-grid:rgba(255,255,255,.07);}
+html.m.m-aurora body{background:radial-gradient(90% 45% at 100% 0%,rgba(167,139,250,.20),transparent 70%),radial-gradient(80% 40% at 0% 0%,rgba(74,222,154,.11),transparent 70%),var(--bg)!important;background-attachment:fixed!important;}
+html.m.m-aurora .lock-screen{background:var(--bg)!important;}
+.m-themes2{margin-top:8px;}
+.m-themes2 button{display:flex;align-items:center;justify-content:center;gap:7px;}
+.m-thsw{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none;}
+.m-el-list:has(.m-in-row){gap:12px;}
